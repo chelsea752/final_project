@@ -1,32 +1,135 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:padding="24dp"
     android:background="@color/background_gray">
 
-    <!-- متن نمایش نام کاربری در بالای اکتیویتی دوم طبق درخواست -->
-    <TextView
-        android:id="@+id/tvDisplayUsername"
+    <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="20dp"
-        android:text="نام کاربری: "
-        android:textSize="22sp"
-        android:textStyle="bold"
-        android:textColor="@color/text_color"
-        android:gravity="center"
-        android:padding="16dp"
-        android:background="@android:drawable/dialog_holo_light_frame" />
+        android:layout_height="match_parent"
+        android:orientation="vertical">
 
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="40dp"
-        android:text="خوش آمدید!"
-        android:textSize="20sp"
-        android:gravity="center"
-        android:textColor="@color/purple_700" />
+        <!-- هدر بالای اکتیویتی دوم: نمایش نام کاربری و آمار کارها -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:background="@color/white"
+            android:paddingHorizontal="16dp"
+            android:paddingVertical="12dp"
+            android:elevation="3dp">
 
-</LinearLayout>
+            <TextView
+                android:id="@+id/tvDisplayUsername"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="نام کاربری: "
+                android:textSize="20sp"
+                android:textStyle="bold"
+                android:textColor="@color/purple_700"
+                android:gravity="center" />
+
+            <TextView
+                android:id="@+id/tvTaskStats"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="مدیریت کارهای شخصی • کل: 0 | انجام‌شده: 0"
+                android:textSize="13sp"
+                android:textColor="@color/text_muted"
+                android:gravity="center" />
+        </LinearLayout>
+
+        <!-- نوار فیلتر و پاکسازی -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:paddingHorizontal="12dp"
+            android:paddingVertical="8dp"
+            android:gravity="center_vertical">
+
+            <Button
+                android:id="@+id/btnFilterAll"
+                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                android:layout_width="0dp"
+                android:layout_height="38dp"
+                android:layout_weight="1"
+                android:layout_marginEnd="4dp"
+                android:text="همه"
+                android:textSize="12sp"
+                android:padding="0dp" />
+
+            <Button
+                android:id="@+id/btnFilterPending"
+                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                android:layout_width="0dp"
+                android:layout_height="38dp"
+                android:layout_weight="1"
+                android:layout_marginEnd="4dp"
+                android:text="در حال انجام"
+                android:textSize="12sp"
+                android:padding="0dp" />
+
+            <Button
+                android:id="@+id/btnFilterCompleted"
+                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                android:layout_width="0dp"
+                android:layout_height="38dp"
+                android:layout_weight="1"
+                android:layout_marginEnd="4dp"
+                android:text="انجام‌شده"
+                android:textSize="12sp"
+                android:padding="0dp" />
+
+            <ImageButton
+                android:id="@+id/btnClearCompleted"
+                android:layout_width="38dp"
+                android:layout_height="38dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:src="@android:drawable/ic_menu_delete"
+                android:contentDescription="حذف کارهای انجام‌شده"
+                app:tint="@color/priority_high" />
+        </LinearLayout>
+
+        <!-- لیست کارها یا پیام خالی بودن -->
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1">
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rvTasks"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:clipToPadding="false"
+                android:paddingBottom="84dp" />
+
+            <TextView
+                android:id="@+id/tvEmptyState"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:gravity="center"
+                android:padding="32dp"
+                android:text="هنوز هیچ کاری ثبت نشده است.\nبرای افزودن کار جدید دکمه + را بزنید."
+                android:textSize="15sp"
+                android:textColor="@color/text_muted"
+                android:visibility="gone" />
+        </FrameLayout>
+    </LinearLayout>
+
+    <!-- دکمه شناور افزودن کار جدید -->
+    <com.google.android.material.floatingactionbutton.FloatingActionButton
+        android:id="@+id/fabAddTask"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|end"
+        android:layout_margin="20dp"
+        android:contentDescription="افزودن کار جدید"
+        android:src="@android:drawable/ic_input_add"
+        app:backgroundTint="@color/purple_500"
+        app:tint="@color/white" />
+
+</androidx.coordinatorlayout.widget.CoordinatorLayout>

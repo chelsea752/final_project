@@ -40,9 +40,9 @@ jobs:
       uses: softprops/action-gh-release@v2
       if: success()
       with:
-        tag_name: v1.0.0
-        name: "LoginApp v1.0.0 (APK)"
-        body: "فایل نصبی برنامه اندروید لاگین - دانلود و نصب مستقیم روی گوشی"
+        tag_name: v1.1.0
+        name: "LoginApp v1.1.0 - Task Manager (APK)"
+        body: "نسخه ۱.۱.۰: شامل صفحه ورود و اپلیکیشن کامل مدیریت کارهای شخصی با ذخیره‌سازی دائم SQLite"
         draft: false
         prerelease: false
         files: app/build/outputs/apk/debug/app-debug.apk

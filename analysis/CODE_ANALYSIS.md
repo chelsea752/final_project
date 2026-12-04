@@ -1,6 +1,6 @@
 # تحلیل و آنالیز خط‌به‌خط کدهای پروژه (Code Analysis)
 
-این سند شامل تحلیل دقیق، خط‌به‌خط و ساختاری تمامی فایل‌های سورس کد پروژه اندروید احراز هویت است.
+این سند شامل تحلیل دقیق و ساختاری تمامی فایل‌های سورس کد پروژه اندروید (صفحه ورود + مدیریت کارهای شخصی با ذخیره‌سازی دائم SQLite) است.
 
 ---
 
@@ -9,75 +9,71 @@
 ```mermaid
 flowchart TD
     A["ورود اطلاعات توسط کاربر"] --> B["کلیک روی دکمه ورود (btnLogin)"]
-    B --> C{"بررسی مقادیر ورودی در MainActivity"}
-    C -- "اطلاعات صحیح: mikibnsd / 2191752" --> D["ایجاد Intent و ضمیمه کردن EXTRA_USERNAME"]
-    D --> E["انتقال به SecondActivity"]
-    E --> F["دریافت نام کاربری و تنظیم متن بالای صفحه:<br/>نام کاربری: mikibnsd"]
-    C -- "اطلاعات نامعتبر" --> G["نمایش پیام خطا (Toast):<br/>نام یا رمز عبور اشتباه است"]
+    B --> C{"بررسی مقادیر در MainActivity"}
+    C -- "اشتباه" --> D["نمایش Toast:<br/>نام یا رمز عبور اشتباه است"]
+    C -- "درست: mikibnsd / 2191752" --> E["انتقال به SecondActivity همراه با EXTRA_USERNAME"]
+    E --> F["نمایش نام کاربری در بالا: نام کاربری: mikibnsd"]
+    F --> G["بارگذاری کارها از دیتابیس دائم SQLite"]
+    G --> H["عملیات CRUD: افزودن / ویرایش / تیک زدن / حذف / فیلتر"]
+    H --> G
 ```
 
 ---
 
 ## ۲. آنالیز فایل `MainActivity.java`
 
-این کلاس مسئولیت دریافت اطلاعات ورودی کاربر، اعتبارسنجی مقادیر و مدیریت انتقال به صفحه بعد را بر عهده دارد:
+مسئول دریافت اطلاعات کاربر، اعتبارسنجی و انتقال به اکتیویتی دوم:
 
-| خط کد | توضیح و نقش در برنامه |
+| بخش کد | توضیح و نقش در برنامه |
 | :--- | :--- |
-| `package com.example.loginapp;` | تعیین پکیج پروژه جهت مدیریت ساختار فایل‌ها |
-| `import androidx.appcompat.app.AppCompatActivity;` | افزودن کلاس پایه اکتیویتی‌های مدرن اندروید |
-| `import android.content.Intent;` | افزودن کلاس Intent برای جابه‌جایی میان اکتیویتی‌ها و تبادل داده |
-| `import android.widget.Toast;` | برای نمایش پیغام‌های شناور کوتاه به کاربر |
-| `private EditText etUsername;` | متغیر نگه‌دارنده ارجاع فیلد متنی نام کاربری |
-| `private EditText etPassword;` | متغیر نگه‌دارنده ارجاع فیلد متنی رمز عبور |
-| `private Button btnLogin;` | متغیر نگه‌دارنده ارجاع دکمه لاگین |
-| `private final String VALID_USERNAME = "mikibnsd";` | نام کاربری معتبر ثابت تعریف شده توسط سناریوی پروژه |
-| `private final String VALID_PASSWORD = "2191752";` | رمز عبور معتبر ثابت تعریف شده توسط سناریوی پروژه |
-| `setContentView(R.layout.activity_main);` | بارگذاری و ترسیم فایل چیدمان XML روی صفحه نمایش |
-| `etUsername = findViewById(R.id.etUsername);` | متصل کردن فیلد گرافیکی به متغیر جاوایی از طریق شناسه |
-| `btnLogin.setOnClickListener(...);` | شنود رویداد کلیک دکمه ورود برای اجرای کدهای احراز هویت |
-| `String inputUsername = etUsername.getText().toString().trim();` | استخراج متن تایپ‌شده و پاکسازی فاصله‌های خالی ابتدا و انتها |
-| `if (inputUsername.equals(VALID_USERNAME) && ...)` | مقایسه مقدار متنی نام کاربری و پسوورد با استفاده از متد `.equals()` |
-| `Intent intent = new Intent(MainActivity.this, SecondActivity.class);` | تعریف مسیر انتقال از صفحه اول به صفحه مقصد (`SecondActivity`) |
-| `intent.putExtra("EXTRA_USERNAME", inputUsername);` | ذخیره نام کاربری معتبر در قالب کلید-مقدار درون بسته ارسالی اینتنت |
-| `startActivity(intent);` | شروع چرخه حیات و نمایش اکتیویتی دوم |
-| `Toast.makeText(..., "نام یا رمز عبور اشتباه است", ...).show();` | نمایش اعلان خطا در صورت عدم تطابق اطلاعات وارد شده |
+| `VALID_USERNAME = "mikibnsd"` و `VALID_PASSWORD = "2191752"` | اطلاعات ثابت معتبر برای ورود |
+| `inputUsername.equals(VALID_USERNAME) && ...` | مقایسه دقیق رشته‌ها با `.equals()` |
+| `intent.putExtra("EXTRA_USERNAME", inputUsername)` | ارسال نام کاربری به اکتیویتی دوم |
+| `Toast.makeText(..., "نام یا رمز عبور اشتباه است", ...)` | نمایش پیغام خطا در صورت اشتباه بودن نام کاربری یا رمز عبور |
 
 ---
 
-## ۳. آنالیز فایل `SecondActivity.java`
+## ۳. آنالیز مدل داده `Task.java`
 
-این کلاس مسئولیت دریافت اطلاعات تحویل داده شده توسط اینتنت و نمایش اختصاصی نام کاربری در بالای اکتیویتی دوم را داراست:
+کلاس مدل برای نمایش ساختار هر کار شخصی در برنامه:
+- `id`: شناسه یکتا (کلید اصلی در جدول دیتابیس)
+- `title`: عنوان کار (الزامی)
+- `description`: توضیحات تکمیلی کار (اختیاری)
+- `priority`: سطح اولویت (`0 = عادی`، `1 = متوسط`، `2 = بالا`)
+- `isCompleted`: وضعیت انجام کار (`true` یا `false`)
+- `createdAt`: زمان ایجاد کار به میلی‌ثانیه (Timestamp)
 
-| خط کد | توضیح و نقش در برنامه |
+---
+
+## ۴. آنالیز پایگاه داده دائم `TaskDatabaseHelper.java`
+
+این کلاس از `SQLiteOpenHelper` ارث‌بری می‌کند و ذخیره‌سازی دائم اطلاعات روی حافظه داخلی گوشی را مدیریت می‌کند:
+
+| متد | وظیفه و عملکرد |
 | :--- | :--- |
-| `private TextView tvDisplayUsername;` | متغیر نمایش‌دهنده متن در بالای صفحه |
-| `setContentView(R.layout.activity_second);` | بارگذاری ظاهر اکتیویتی دوم |
-| `tvDisplayUsername = findViewById(R.id.tvDisplayUsername);` | پیوند متغیر با المان متنی قرار گرفته در بالای صفحه |
-| `String username = getIntent().getStringExtra("EXTRA_USERNAME");` | استخراج نام کاربری منتقل شده از Intent با کلید اختصاصی |
-| `tvDisplayUsername.setText("نام کاربری: " + username);` | درج عبارت «نام کاربری: » به علاوه مقدار دریافت شده در بالای صفحه |
+| `onCreate(SQLiteDatabase db)` | ایجاد جدول `tasks` با ستون‌های `id`, `title`, `description`, `priority`, `is_completed`, `created_at` |
+| `addTask(Task task)` | درج کار جدید با `ContentValues` و بازگرداندن `id` تولیدشده |
+| `getTasks(int filter)` | بازیابی کارها بر اساس فیلتر (`0`: همه، `1`: در حال انجام، `2`: انجام‌شده) مرتب‌شده بر اساس وضعیت و اولویت |
+| `updateTask(Task task)` | بروزرسانی عنوان، توضیحات، اولویت و وضعیت یک کار موجود |
+| `setTaskCompleted(long id, boolean)` | تغییر وضعیت تیک انجام کار در دیتابیس |
+| `deleteTask(long taskId)` | حذف یک کار مشخص بر اساس `id` |
+| `deleteCompletedTasks()` | پاکسازی یک‌جای تمام کارهای انجام‌شده |
+| `getTaskStats()` | محاسبه تعداد کل کارها و تعداد کارهای انجام‌شده با کوئری تجمیعی `COUNT` و `SUM` |
 
 ---
 
-## ۴. آنالیز فایل چیدمان `activity_main.xml`
+## ۵. آنالیز آداپتور `TaskAdapter.java`
 
-- **`<LinearLayout ... orientation="vertical" gravity="center">`**: ریشه اصلی صفحه که تمام کنترل‌ها را به صورت عمودی و در مرکز صفحه مرتب می‌کند.
-- **`<EditText android:id="@+id/etUsername" ... hint="نام کاربری" />`**: کادر متنی دریافت نام کاربری با متن راهنما (Hint).
-- **`<EditText android:id="@+id/etPassword" ... inputType="textPassword" />`**: کادر دریافت پسوورد که نوع ورودی آن روی `textPassword` قرار داده شده تا کاراکترها پنهان گردند.
-- **`<Button android:id="@+id/btnLogin" ... text="ورود" />`**: دکمه اکشن جهت آغاز اعتبارسنجی.
-
----
-
-## ۵. آنالیز فایل چیدمان `activity_second.xml`
-
-- **`<TextView android:id="@+id/tvDisplayUsername" ... layout_marginTop="20dp" ... />`**: کامپوننت متنی شاخصی که در **بالای اکتیویتی دوم** تعبیه شده و فرمت `نام کاربری: mikibnsd` روی آن اعمال می‌شود.
-- **پیام خوش‌آمدگویی**: متن ثانویه برای ارائه بازخورد بصری مثبت به کاربر پس از ورود موفق.
+مسئول اتصال لیست داده‌های `Task` به `RecyclerView` در رابط کاربری:
+- **مدیریت نوار و برچسب اولویت:** رنگ‌بندی پویا (قرمز برای بالا، نارنجی برای متوسط، سبز برای عادی).
+- **خط‌خوردگی هوشمند (`Paint.STRIKE_THRU_TEXT_FLAG`):** در صورت تیک خوردن کار، روی عنوان خط کشیده شده و شفافیت متن کاهش می‌یابد.
+- **جلوگیری از باگ بازیافت ویو (View Recycling):** قبل از مقداردهی `CheckBox`، لیسنر قبلی `null` می‌شود تا هنگام اسکرول رویداد اشتباه صادر نشود.
 
 ---
 
-## ۶. آنالیز فایل `AndroidManifest.xml`
+## ۶. آنالیز `SecondActivity.java`
 
-- **معرفی اکتیویتی اول به عنوان Launcher**:
-  با تگ‌های `<action android:name="android.intent.action.MAIN" />` و `<category android:name="android.intent.category.LAUNCHER" />` به سیستم عامل اطلاع می‌دهد که هنگام کلیک روی آیکون برنامه، این اکتیویتی را باز کند.
-- **معرفی `SecondActivity` با `exported="false"`**:
-  به منظور حفظ امنیت برنامه، دسترسی مستقیم اپ‌های دیگر به اکتیویتی دوم مسدود شده و تنها از درون خود اپ باز می‌شود.
+- نمایش **`نام کاربری: mikibnsd`** در بالای صفحه و نمایش آمار لحظه‌ای کارها.
+- مدیریت دکمه‌های فیلتر (`همه`، `در حال انجام`، `انجام‌شده`) و دکمه حذف کارهای انجام‌شده.
+- نمایش پنجره دیالوگ (`AlertDialog`) برای افزودن کار جدید یا ویرایش کار موجود.
+- بستن ایمن دیتابیس در متد `onDestroy()`.
